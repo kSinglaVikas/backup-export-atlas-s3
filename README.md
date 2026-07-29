@@ -40,9 +40,12 @@ This workspace contains an automated job script that reproduces the known-good A
   atlas auth login
   ```
 
-4. Set your target Atlas project (if needed):
+4. Get Atlas Organization and Project IDs, then set the project ID:
 
   ```bash
+  atlas org list
+  atlas config set org_id <your-org-id>
+  atlas projects list --orgId <your-org-id>
   atlas config set project_id <your-project-id>
   ```
 
@@ -50,7 +53,7 @@ This workspace contains an automated job script that reproduces the known-good A
 
   ```bash
   atlas clusters list
-  atlas api cloudProviderAccess listCloudProviderAccess --version 2023-01-01
+  atlas api cloudProviderAccess listCloudProviderAccess --version 2023-01-01  # Look for roleId
   ```
 
 6. Export environment variables for this job:
@@ -94,15 +97,15 @@ Run every day at 03:30 UTC:
 atlas clusters list
 atlas backups snapshots list Cluster0
 atlas api cloudProviderAccess listCloudProviderAccess --version 2023-01-01
-atlas backups exports buckets create <your-export-bucket-name> --cloudProvider AWS --iamRoleId <your-atlas-cloud-provider-access-role-id>
+atlas backups exports buckets create $BUCKET_NAME --cloudProvider AWS --iamRoleId $IAM_ROLE_ID
 atlas backups exports buckets list
 atlas backups exports jobs create \
   --bucketId <bucket-id> \
-  --clusterName <your-cluster-name> \
-  --customData ver=<mongodb-version> \
+  --clusterName $CLUSTER_NAME \
+  --customData ver='8.3.7' \
   --snapshotId <latest-completed-snapshot-id>
-atlas backups exports jobs list <your-cluster-name>
-atlas backups exports jobs watch <job-id> --clusterName <your-cluster-name>
+atlas backups exports jobs list $CLUSTER_NAME
+atlas backups exports jobs watch <job-id> --clusterName $CLUSTER_NAME
 ```
 
 ## Notes
