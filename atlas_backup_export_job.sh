@@ -94,7 +94,7 @@ get_bucket_id() {
     | jq -r --arg bucket "$BUCKET_NAME" --arg role "$IAM_ROLE_ID" '
         .[]
         | select((.bucketName == $bucket) and (.iamRoleId == $role))
-        | .id
+        | ._id
       ' \
     | head -n 1
 }
@@ -146,12 +146,15 @@ log "Export job ID: ${export_job_id}"
 atlas backups exports jobs list "$CLUSTER_NAME"
 
 # 7) Optional watch.
-if [[ "${WATCH_JOB,,}" == "true" ]]; then
+case "$WATCH_JOB" in
+  true|TRUE|True)
   log "Watching export job until terminal state"
   atlas backups exports jobs watch "$export_job_id" --clusterName "$CLUSTER_NAME"
-else
+  ;;
+  *)
   log "WATCH_JOB=false, skipping watch"
-fi
+  ;;
+esac
 
 log "Done"
 
