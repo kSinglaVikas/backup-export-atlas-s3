@@ -97,12 +97,13 @@ Run every day at 03:30 UTC:
 atlas clusters list
 atlas backups snapshots list Cluster0
 atlas api cloudProviderAccess listCloudProviderAccess --version 2023-01-01
-atlas backups exports buckets create $BUCKET_NAME --cloudProvider AWS --iamRoleId $IAM_ROLE_ID
+atlas backups exports buckets list  # Check if the bucket already exists
+atlas backups exports buckets create $BUCKET_NAME --cloudProvider AWS --iamRoleId $IAM_ROLE_ID # Required for first run only
 atlas backups exports buckets list
 atlas backups exports jobs create \
   --bucketId <bucket-id> \
   --clusterName $CLUSTER_NAME \
-  --customData ver='8.3.7' \
+  --customData ver='8.3.8' \
   --snapshotId <latest-completed-snapshot-id>
 atlas backups exports jobs list $CLUSTER_NAME
 atlas backups exports jobs watch <job-id> --clusterName $CLUSTER_NAME
