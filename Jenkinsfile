@@ -3,6 +3,10 @@ pipeline {
 
   parameters {
     string(name: 'ATLAS_AGENT_LABEL', defaultValue: 'atlas-cli', description: 'Label of an agent with Bash, Atlas CLI, and jq installed.')
+    string(name: 'ATLAS_PROJECT_ID', defaultValue: '', description: 'Atlas project ID that owns the source cluster.')
+    string(name: 'CLUSTER_NAME', defaultValue: '', description: 'Atlas source cluster name.')
+    string(name: 'BUCKET_NAME', defaultValue: '', description: 'Atlas export destination bucket name.')
+    string(name: 'IAM_ROLE_ID', defaultValue: '', description: 'Atlas cloud provider access roleId for the destination bucket.')
     string(name: 'POLL_INTERVAL_MINUTES', defaultValue: '5', description: 'Minutes to wait between Atlas export status checks.')
     string(name: 'EXPORT_TIMEOUT_HOURS', defaultValue: '12', description: 'Maximum time to wait for the export to finish.')
   }
@@ -21,15 +25,11 @@ pipeline {
       agent { label "${params.ATLAS_AGENT_LABEL}" }
       steps {
         withCredentials([
-          usernamePassword(credentialsId: 'atlas-api-key', usernameVariable: 'MCLI_PUBLIC_API_KEY', passwordVariable: 'MCLI_PRIVATE_API_KEY'),
-          string(credentialsId: 'atlas-project-id', variable: 'MCLI_PROJECT_ID'),
-          string(credentialsId: 'atlas-cluster-name', variable: 'CLUSTER_NAME'),
-          string(credentialsId: 'atlas-export-bucket-name', variable: 'BUCKET_NAME'),
-          string(credentialsId: 'atlas-iam-role-id', variable: 'IAM_ROLE_ID')
+          usernamePassword(credentialsId: 'atlas-api-key', usernameVariable: 'MCLI_PUBLIC_API_KEY', passwordVariable: 'MCLI_PRIVATE_API_KEY')
         ]) {
           script {
             def jobOutput = sh(
-              script: 'WATCH_JOB=false CLOUD_PROVIDER=AWS /bin/bash ./atlas_backup_export_job.sh',
+              script: 'MCLI_PROJECT_ID="$ATLAS_PROJECT_ID" WATCH_JOB=false CLOUD_PROVIDER=AWS /bin/bash ./atlas_backup_export_job.sh',
               returnStdout: true
             )
             def jobMatch = jobOutput =~ /(?m)^exportJobId=(.+)$/
@@ -52,13 +52,11 @@ pipeline {
 
               node(params.ATLAS_AGENT_LABEL) {
                 withCredentials([
-                  usernamePassword(credentialsId: 'atlas-api-key', usernameVariable: 'MCLI_PUBLIC_API_KEY', passwordVariable: 'MCLI_PRIVATE_API_KEY'),
-                  string(credentialsId: 'atlas-project-id', variable: 'MCLI_PROJECT_ID'),
-                  string(credentialsId: 'atlas-cluster-name', variable: 'CLUSTER_NAME')
+                  usernamePassword(credentialsId: 'atlas-api-key', usernameVariable: 'MCLI_PUBLIC_API_KEY', passwordVariable: 'MCLI_PRIVATE_API_KEY')
                 ]) {
                   exportState = sh(
                     script: '''
-                      atlas backups exports jobs list "$CLUSTER_NAME" --output json |
+                      MCLI_PROJECT_ID="$ATLAS_PROJECT_ID" atlas backups exports jobs list "$CLUSTER_NAME" --output json |
                         jq -r --arg jobId "$EXPORT_JOB_ID" \
                           'if type == "array" then . else (.results // []) end | .[] | select(.id == $jobId) | (.state // .status // "")'
                     ''',
