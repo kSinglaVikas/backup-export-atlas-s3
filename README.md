@@ -113,4 +113,6 @@ atlas backups exports jobs watch <job-id> --clusterName $CLUSTER_NAME
 - The job intentionally picks the latest completed snapshot each run.
 - If the export bucket already exists with the same name and role, it is reused.
 - Watch mode requires `--clusterName` for `atlas backups exports jobs watch`.
+- Atlas backup export guide: https://www.mongodb.com/docs/atlas/backup/cloud-backup/export/?interface=atlas-cli
+- Atlas backup export to AWS S3: https://www.mongodb.com/docs/atlas/backup/cloud-backup/export/aws-s3/?interface=atlas-cli
 - Exported data format reference: https://www.mongodb.com/docs/atlas/backup/cloud-backup/export/?cloud-provider=aws&connection-type=public&interface=atlas-cli#exported-data-format
