@@ -26,21 +26,21 @@ This workspace contains an automated job script that reproduces the known-good A
 
 ## Prerequisites
 
-- Atlas CLI installed and authenticated (`atlas auth login`)
-- `jq` installed
-- Required Atlas permissions for backup export operations
+- [Install Atlas CLI.](https://www.mongodb.com/docs/atlas/cli/current/install-atlas-cli/)
+- [Install `jq`.](https://stedolan.github.io/jq/download/)
+- [Setup Unified AWS Access](https://www.mongodb.com/docs/atlas/security/set-up-unified-aws-access/?interface=atlas-ui)
+- [Required Atlas permissions for backup export operations](https://www.mongodb.com/docs/atlas/backup/cloud-backup/export/aws-s3/?interface=atlas-cli#prerequisites)
 
-## Pre-req setup steps
+## Environment setup
 
-1. Install Atlas CLI.
-2. Install `jq`.
-3. Authenticate with Atlas CLI:
+
+1. Authenticate with Atlas CLI:
 
   ```bash
   atlas auth login
   ```
 
-4. Get Atlas Organization and Project IDs, then set the project ID:
+2. Get Atlas Organization and Project IDs, then set the project ID:
 
   ```bash
   atlas org list
@@ -49,14 +49,14 @@ This workspace contains an automated job script that reproduces the known-good A
   atlas config set project_id <your-project-id>
   ```
 
-5. Confirm access and locate required values:
+3. Confirm access and locate required values:
 
   ```bash
   atlas clusters list
   atlas api cloudProviderAccess listCloudProviderAccess --version 2023-01-01  # Look for roleId
   ```
 
-6. Export environment variables for this job:
+4. Export environment variables for this job:
 
   ```bash
   export CLUSTER_NAME=<your-cluster-name>
@@ -66,7 +66,7 @@ This workspace contains an automated job script that reproduces the known-good A
   export WATCH_JOB=true
   ```
 
-## Run manually
+## Run the job script:
 
 ```bash
 chmod +x ./atlas_backup_export_job.sh
