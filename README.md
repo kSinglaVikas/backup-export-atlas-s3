@@ -5,6 +5,8 @@ This workspace contains an automated job script that reproduces the known-good A
 ## Files
 
 - `atlas_backup_export_job.sh`: End-to-end export job automation
+- `Jenkinsfile`: Pipeline that submits and monitors an export without holding an executor between polls
+- [JENKINS.md](JENKINS.md): Jenkins agent, credentials, service-account, and scheduling setup
 
 ## What the job does
 
